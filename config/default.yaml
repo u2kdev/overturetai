@@ -1,0 +1,21 @@
+camera:
+  device: 0
+  width: 640
+  height: 480
+  fps: 15
+
+tracking:
+  pan_channel: 0
+  tilt_channel: 1
+  pan_range: [30, 150]
+  tilt_range: [30, 150]
+  pan_gain: 0.12
+  tilt_gain: 0.12
+  dead_zone: 10
+  max_step: 5
+  initial_pan: 90
+  initial_tilt: 90
+
+hardware:
+  i2c_address: 0x40
+  pwm_frequency: 50
