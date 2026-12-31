@@ -2,79 +2,81 @@
 
 # overTuretai
 
-### AI-платформа слежения для Raspberry Pi
+### AI-powered pan-tilt camera tracking for Raspberry Pi
 
-Автоматическое обнаружение людей и автомобилей с плавным управлением панорамой и наклоном камеры.
+Real-time face and vehicle detection with smooth camera tracking, powered by Python, OpenCV, and PCA9685 servo control.
+
+**Topics:** `raspberry-pi` · `opencv` · `computer-vision` · `python` · `pca9685` · `pan-tilt` · `face-detection` · `vehicle-detection` · `object-tracking`
 
 [![Platform](https://img.shields.io/badge/Platform-Raspberry%20Pi%203-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/)
 [![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Camera](https://img.shields.io/badge/Camera-720p-green?style=for-the-badge&logo=logitech&logoColor=white)](#)
 [![License](https://img.shields.io/badge/License-TBD-orange?style=for-the-badge)](#)
 
-[Быстрый старт](#быстрый-старт) · [Архитектура](#архитектура) · [Конфигурация](#конфигурация) · [Безопасность](#безопасность)
+[Quick Start](#quick-start) · [Architecture](#architecture) · [Configuration](#configuration) · [Safety](#safety)
 
 </div>
 
 ---
 
-## О проекте
+## About the Project
 
-**overTuretai** превращает Raspberry Pi в интеллектуальную панорамную наблюдательную платформу.
+**overTuretai** turns a Raspberry Pi into an intelligent pan-tilt camera tracking platform.
 
-Система получает поток с USB-камеры Logitech, анализирует кадр, выбирает цель и плавно перемещает камеру в ту же точку экрана.
+The system captures a video stream from a Logitech USB camera, analyzes each frame, selects a target, and smoothly moves the camera toward it.
 
-> **Целевая задача:** надёжное обнаружение лиц и автомобилей при умеренном потреблении ресурсов Raspberry Pi 3.
+> **Goal:** reliable face and vehicle detection with low resource usage on Raspberry Pi 3.
 
-## Возможности
+## Features
 
 <table>
 <tr>
 <td width="50%">
 
-### Компьютерное зрение
+### Computer Vision
 
-- Обнаружение лиц
-- Обнаружение автомобилей
-- Выбор ближайшей или наиболее подходящей цели
-- Поддержка дополнительных моделей
+- Face detection
+- Vehicle detection
+- Automatic target selection
+- Support for additional detection models
 
 </td>
 <td width="50%">
 
-### Механическое управление
+### Mechanical Control
 
-- Панорамирование по оси X
-- Наклон по оси Y
-- Плавное пропорциональное управление
-- Ограничение углов и dead zone
+- Pan movement on the X axis
+- Tilt movement on the Y axis
+- Smooth proportional control
+- Angle limits and dead-zone control
 
 </td>
 </tr>
 <tr>
 <td>
 
-### Надёжность
+### Reliability
 
-- Автостоп при потере кадра
-- Безопасная остановка при завершении
-- Ограничение скорости перемещения
-- Конфигурация через YAML
+- Automatic stop when the frame is lost
+- Safe shutdown on process exit
+- Servo movement speed limits
+- YAML-based configuration
 
 </td>
 <td>
 
-### Разработка
+### Development
 
-- Режим `dry-run`
-- Абстракция сервоприводов
-- Модульное тестирование
-- Совместимость с Python 3.9+
+- `dry-run` mode
+- Servo hardware abstraction
+- Modular unit testing
+- Python 3.9+ compatibility
 
 </td>
 </tr>
 </table>
 
-## Архитектура
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -93,27 +95,27 @@ flowchart LR
 ```
 
 ```text
-Камера ──> Детекция ──> Расчёт смещения ──> Ограничение углов ──> PCA9685
+Camera ──> Detection ──> Offset Calculation ──> Angle Limits ──> PCA9685
   │                                     │
-  │                                     └──> Панорама + наклон
-  └──> Потеря кадра ──> emergency stop
+  │                                     └──> Pan + Tilt
+  └──> Frame Lost ──> Emergency Stop
 ```
 
-## Аппаратная платформа
+## Hardware Platform
 
-| Компонент | Параметр |
+| Component | Specification |
 |---|---|
 | SBC | Raspberry Pi 3 |
-| ОС | Raspberry Pi OS Lite 32-bit |
-| Камера | Logitech USB Camera, 720p |
-| Контроллер PWM | Adafruit PCA9685 |
-| Интерфейс | I2C, адрес `0x40` |
-| Приводы | 2 стандартных сервопривода |
-| Частота PWM | `50 Гц` |
+| OS | Raspberry Pi OS Lite 32-bit |
+| Camera | Logitech USB Camera, 720p |
+| PWM Controller | Adafruit PCA9685 |
+| Interface | I2C, address `0x40` |
+| Actuators | 2 standard hobby servos |
+| PWM Frequency | `50 Hz` |
 
-## Быстрый старт
+## Quick Start
 
-### 1. Подготовить Raspberry Pi
+### 1. Prepare the Raspberry Pi
 
 ```bash
 sudo apt update
@@ -121,17 +123,17 @@ sudo apt install -y python3-pip python3-opencv i2c-tools
 sudo raspi-config
 ```
 
-Включите **Interface Options → I2C**.
+Enable **Interface Options → I2C**.
 
-### 2. Проверить PCA9685
+### 2. Check PCA9685
 
 ```bash
 sudo i2cdetect -y 1
 ```
 
-Ожидаемый адрес контроллера: `0x40`.
+Expected controller address: `0x40`.
 
-### 3. Установить проект
+### 3. Install the Project
 
 ```bash
 git clone https://github.com/u2kdev/overturetai.git
@@ -140,23 +142,23 @@ python3 -m pip install -e .
 python3 -m pip install adafruit-circuitpython-pca9685 adafruit-circuitpython-servokit
 ```
 
-### 4. Запустить тестовый режим
+### 4. Start Dry-Run Mode
 
 ```bash
 python3 -m overturetai.app --dry-run
 ```
 
-Тестовый режим не отправляет команды на аппаратные сервоприводы.
+Dry-run mode does not send commands to physical servos.
 
-### 5. Запустить приложение
+### 5. Run the Application
 
 ```bash
 python3 -m overturetai.app --config config/default.yaml
 ```
 
-## Конфигурация
+## Configuration
 
-Основные параметры находятся в [`config/default.yaml`](config/default.yaml):
+Main settings are stored in [`config/default.yaml`](config/default.yaml):
 
 ```yaml
 camera:
@@ -176,18 +178,18 @@ tracking:
   max_step: 5
 ```
 
-### Рекомендуемый стартовый профиль
+### Recommended Starting Profile
 
-| Параметр | Значение |
+| Parameter | Value |
 |---|---:|
-| Разрешение | `640×480` |
-| Частота кадров | до `15 FPS` |
-| Диапазон панорамы | `30°–150°` |
-| Диапазон наклона | `30°–150°` |
-| Шаг движения | максимум `5°` |
-| Мёртвая зона | `10 px` |
+| Resolution | `640×480` |
+| Frame rate | Up to `15 FPS` |
+| Pan range | `30°–150°` |
+| Tilt range | `30°–150°` |
+| Maximum movement step | `5°` |
+| Dead zone | `10 px` |
 
-## Запуск тестов
+## Run Tests
 
 ```bash
 python3 -m pip install pytest
@@ -198,29 +200,29 @@ python3 -m pytest -q
 3 passed
 ```
 
-## Безопасность
+## Safety
 
-- Не устанавливайте систему в режим управления вооружёнными объектами.
-- Отключите питание сервоприводов перед механической настройкой.
-- Не позволяйте сервоприводам достигать их механических упоров.
-- Всегда устанавливайте угловые ограничения программно.
-- Используйте отдельный источник питания для сервоприводов.
-- Общий провод питания и сигнала должен быть надёжно соединён с PCA9685 и Raspberry Pi.
+- Do not use this system to control weapons or hazardous devices.
+- Disconnect servo power before mechanical adjustment.
+- Prevent servos from reaching their mechanical limits.
+- Always configure software angle limits.
+- Use a separate power supply for the servos.
+- Securely connect the servo power ground to the PCA9685 and Raspberry Pi.
 
-При потере кадра или программной ошибке система переводится в безопасный стоп-состояние.
+When the frame is lost or an application error occurs, the system enters a safe stop state.
 
 ## Roadmap
 
-- [ ] Добавить детектор лиц и автомобилей
-- [ ] Реализовать выбор цели с приоритетом
-- [ ] Оптимизировать обработку под Pi 3
-- [ ] Добавить web-интерфейс с live preview
-- [ ] Добавить журнал событий
-- [ ] Добавить systemd-сервис для автозапуска
-- [ ] Добавить профили для нескольких разрешений камеры
-- [ ] Добавить CI-тестирование
+- [ ] Add face and vehicle detectors
+- [ ] Implement prioritized target selection
+- [ ] Optimize processing for Raspberry Pi 3
+- [ ] Add a web interface with live preview
+- [ ] Add an event log
+- [ ] Add a systemd service for automatic startup
+- [ ] Add profiles for multiple camera resolutions
+- [ ] Add CI testing
 
-## Структура проекта
+## Project Structure
 
 ```text
 overTuretai/
@@ -239,17 +241,17 @@ overTuretai/
 └── README.md
 ```
 
-## Контроль качества
+## Quality Assurance
 
-- Модульная проверка ограничения углов
-- Проверка направления движения к цели
-- Проверка dead zone
-- Проверка dry-run без реального I2C
-- Безопасный тестовый режим сервоприводов
+- Unit tests for servo angle limits
+- Tests for movement direction toward targets
+- Dead-zone behavior tests
+- Dry-run tests without physical I2C hardware
+- Safe servo test mode
 
-## Дизайн и документация
+## Design and Documentation
 
-Архитектурный документ:
+Architecture document:
 
 [`docs/superpowers/specs/2027-01-01-overturetai-design.md`](docs/superpowers/specs/2027-01-01-overturetai-design.md)
 
